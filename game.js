@@ -440,7 +440,7 @@ function drawRope(scene, dt) {
     const active = performance.now() >= match.start;
     const start = (active ? 313 : 181) + offset;
     const end = 705 + offset;
-    const y = active ? 194 : 185;
+    const y = active ? 190 : 185;
     rope.clear();
     rope.lineStyle(12, 0x774015).lineBetween(start, y, end, y);
     rope.lineStyle(8, 0xf5b957).lineBetween(start, y - 1, end, y - 1);
