@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#164b46">
+  <title>Bear School | Tug of Words</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Trebuchet MS", system-ui, sans-serif;
+      color: #172853;
+      background: #123e38;
+      font-weight: 700;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100svh; padding: clamp(12px, 3vw, 32px); display: grid; place-items: center; }
+    [hidden] { display: none !important; }
+    button, select { font: inherit; }
+    button {
+      color: #fff; background: #285bab; border: 2px solid #fff; border-radius: 16px;
+      box-shadow: 0 4px 0 #15376e; padding: .65em 1em; cursor: pointer;
+    }
+    button:enabled:hover { filter: brightness(1.13); }
+    button:enabled:active { transform: translateY(2px); }
+    button:focus-visible, select:focus-visible { outline: 3px solid #142749; outline-offset: 3px; }
+    button:disabled { cursor: default; }
+    .primary { background: linear-gradient(#52bb38, #217733); box-shadow: 0 4px 0 #174b29; }
+    .game {
+      width: min(100%, 960px); position: relative; overflow: hidden; isolation: isolate;
+      border: 3px solid #e9ae56; border-radius: clamp(18px, 4vw, 36px);
+      background:
+        radial-gradient(ellipse at 5% 7%, #438737 0 12%, transparent 12.4%),
+        radial-gradient(ellipse at 94% 4%, #69a845 0 13%, transparent 13.4%),
+        radial-gradient(ellipse at 0% 53%, #2f7565 0 22%, transparent 22.4%),
+        radial-gradient(ellipse at 100% 51%, #388571 0 24%, transparent 24.4%),
+        radial-gradient(ellipse at 50% 18%, #c8f4eb, transparent 51%),
+        linear-gradient(#52c9eb 0%, #82c89a 55%, #529344 56%, #326931 100%);
+      box-shadow: 0 14px 48px #051f2c80;
+    }
+    header { padding: 13px clamp(14px, 3vw, 28px) 0; }
+    .brand { color: #ffe169; text-shadow: 0 2px 2px #1c361c; font-size: 1.05rem; }
+    .screen { padding: 0 clamp(12px, 4vw, 38px) clamp(16px, 3vw, 30px); }
+    h1, h2, p { margin: 0; }
+    h1 {
+      width: fit-content; max-width: 100%; margin: 6px auto 14px; text-align: center;
+      color: #fff8df; background: linear-gradient(#b96122, #783913); border: 3px solid #efa840;
+      border-radius: 16px; padding: .22em .65em; box-shadow: 0 4px 0 #673319;
+      text-shadow: 0 2px 2px #552814; font-size: clamp(1.4rem, 4vw, 2.6rem);
+    }
+    .panel { background: #fff5e1; border: 3px solid #e8b667; border-radius: 22px; box-shadow: 0 5px 0 #74563466; }
+    .setup-grid, .result-grid { display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 18px; }
+    .stage { position: relative; display: grid; place-items: end center; min-width: 0; }
+    .pedestal {
+      position: absolute; bottom: 3%; width: 72%; height: 19%; z-index: -1;
+      border: 4px solid #be7236; border-radius: 50%; background: #efba69;
+      box-shadow: 0 10px 0 #854823, inset 0 0 0 5px #ffd689;
+    }
+    .portrait { width: 91%; height: clamp(135px, 31vw, 285px); object-fit: contain; object-position: center bottom; position: relative; }
+    .selection-bear { position: relative; isolation: isolate; }
+    .selection-bear .portrait { margin-bottom: 6%; }
+    .setup-form { display: grid; gap: 13px; padding: clamp(12px, 3vw, 23px); }
+    label { display: grid; gap: 4px; }
+    select { width: 100%; min-height: 44px; border: 2px solid #c9b485; border-radius: 11px; background: #fffcf4; color: #172853; padding: 5px 9px; }
+    .search-stage { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 5px; }
+    .search-stage .stage { isolation: isolate; }
+    .versus {
+      width: clamp(54px, 11vw, 100px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%;
+      border: 3px solid #b8fcff; color: #ffe671; background: #1c559d;
+      font-size: clamp(1.2rem, 4vw, 2.4rem); box-shadow: 0 0 18px #22daf6;
+      animation: glow 1s ease-in-out infinite alternate;
+    }
+    @keyframes glow { to { box-shadow: 0 0 30px 5px #22daf6; } }
+    .search-status { margin: 18px auto 0; max-width: 26rem; text-align: center; padding: 9px; }
+    .badge { display: inline-block; padding: .16em .5em; color: #fff; background: #1753a8; border: 1px solid #90dcff; border-radius: 20px; white-space: nowrap; }
+    .search-stage .badge { position: absolute; top: 7%; right: 4%; }
+    .hud { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; text-align: center; margin-bottom: 9px; }
+    .pill { border: 2px solid #fff5bd; border-radius: 20px; background: #253b82; color: #fff; padding: .35em .55em; font-variant-numeric: tabular-nums; }
+    .pill:last-child { background: #573587; }
+    #match-clock { font-size: clamp(1rem, 3.2vw, 1.5rem); }
+    #match-clock.hurry { background: #a42d26; }
+    .track { --position: 50%; position: relative; display: flex; justify-content: space-between; align-items: center; height: 22px; border: 2px solid #fff5bd; border-radius: 15px; color: #fff; background: linear-gradient(90deg,#2b81c7 50%,#773ab0 50%); margin: 0 auto 8px; width: min(83%, 580px); padding: 0 5px; font-size: .75rem; }
+    .track::before { content: ""; position: absolute; height: 100%; left: 50%; border-left: 1px solid #fff9; }
+    .track-marker { position: absolute; left: var(--position); transform: translateX(-50%); color: #ffdc3d; text-shadow: 0 1px 2px #633b05; font-size: 1.6rem; transition: left .22s ease-out; }
+    .arena { position: relative; aspect-ratio: 900 / 305; background: #77ceab; border-radius: 19px; overflow: hidden; isolation: isolate; }
+    #phaser-arena { position: absolute; inset: 0; }
+    #phaser-arena canvas { display: block; width: 100% !important; height: 100% !important; }
+    .fighter {
+      position: absolute; height: 84%; width: 37%; object-fit: contain; object-position: left bottom;
+      left: 4%; bottom: 12%; transform: translateX(var(--pull-shift, 0%));
+      transition: transform .22s ease-out; pointer-events: none;
+    }
+    .fighter.ai { left: auto; right: 7%; width: 25%; height: 72%; object-position: right bottom; }
+    .fighter.ai[data-pose="pulling"] { object-position: left bottom; transform: translateX(var(--pull-shift, 0%)) scaleX(-1); }
+    .arena-note { position: absolute; z-index: 1; inset: 5% 0 auto; text-align: center; pointer-events: none; }
+    .arena-note span { display: inline-block; min-width: 2em; background: #2b2457; color: #fff6c9; padding: .22em .7em; border-radius: 20px; }
+    .question { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: clamp(7px, 2vw, 16px); padding: clamp(8px, 2vw, 15px); margin-top: 10px; text-align: center; }
+    .prompt-art { min-width: 0; font-size: clamp(1.7rem, 6vw, 4.2rem); }
+    .prompt-art button { padding: .45em; font-size: inherit; }
+    #prompt { font-size: clamp(1rem, 3vw, 1.4rem); margin-bottom: 7px; }
+    .answers { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; }
+    .answer { color: #14284e; min-height: 42px; padding: .38em .3em; line-height: 1.12; overflow-wrap: anywhere; border-radius: 12px; box-shadow: 0 3px 0 #72689470; background: var(--answer-color); }
+    .answer:nth-child(1) { --answer-color: #74d6ff; }
+    .answer:nth-child(2) { --answer-color: #ffdc66; }
+    .answer:nth-child(3) { --answer-color: #b1e96c; }
+    .answer:nth-child(4) { --answer-color: #ffb7da; }
+    .answer.correct { outline: 3px solid #176b29; background: #b9f087; }
+    .answer.wrong { outline: 3px solid #ab3030; background: #ffc4be; }
+    .question-clock { display: grid; place-items: center; width: clamp(36px, 7vw, 64px); aspect-ratio: 1; border: 3px solid #86d74f; border-radius: 50%; color: #fff; background: #253869; font-variant-numeric: tabular-nums; }
+    .match-status { min-height: 1.35em; margin-top: 9px; text-align: center; color: #fff9e5; text-shadow: 0 1px 2px #123a23; }
+    .result-art { position: relative; display: flex; align-items: end; min-height: 110px; }
+    .result-art .portrait { width: 58%; }
+    .result-art .portrait + .portrait { width: 45%; margin-left: -3%; height: clamp(100px, 23vw, 210px); }
+    .result-card { padding: clamp(11px, 2.5vw, 20px); }
+    .result-card h2 { margin-bottom: 5px; color: #673715; font-size: clamp(1.3rem, 4vw, 2.2rem); }
+    .result-card p + p { margin-top: 5px; }
+    table { width: 100%; text-align: left; border-collapse: collapse; margin-top: 10px; font-size: .9rem; }
+    th, td { padding: .32em .16em; border-bottom: 1px solid #ddc8a4; }
+    .actions { display: flex; justify-content: center; gap: 12px; margin-top: 15px; }
+    @media (max-width: 530px) {
+      .setup-grid, .result-grid { grid-template-columns: 1fr; gap: 9px; }
+      .selection-bear .portrait { height: 145px; margin-bottom: 4%; }
+      .selection-bear .pedestal { width: 130px; }
+      .setup-form { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+      .setup-form button { width: 100%; align-self: end; min-height: 44px; }
+      .question { grid-template-columns: minmax(0,1fr) auto; }
+      .prompt-art { grid-column: 1; grid-row: 1; justify-self: center; }
+      .prompt-art button { font-size: 1rem; }
+      .question-body { grid-column: 1 / -1; grid-row: 2; }
+      .question-clock { grid-column: 2; grid-row: 1; }
+      .result-art { justify-content: center; }
+      .result-art .portrait, .result-art .portrait + .portrait { width: 36%; height: 110px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before { animation: none !important; transition: none !important; }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/phaser@4.3.0/dist/phaser.min.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="game">
+    <header><span class="brand">🐻 Bear School</span></header>
+    <section class="screen" id="setup" aria-labelledby="setup-title">
+      <h1 id="setup-title" tabindex="-1">Choose Your Bear</h1>
+      <div class="setup-grid">
+        <div class="stage selection-bear">
+          <div class="pedestal"></div>
+          <img class="portrait" src="assets/Player_Bear/01_bear_normal.gif" alt="Bear School graduate bear">
+        </div>
+        <form id="setup-form" class="setup-form panel">
+          <label>Nickname
+            <select id="nickname"><option>Honey Scout</option><option>Berry Bear</option><option>Forest Cub</option><option>Trail Bear</option></select>
+          </label>
+          <label>Age Group
+            <select id="age-group"><option>6–12</option><option>13–17</option></select>
+          </label>
+          <label>English Level
+            <select id="english-level"><option>A1</option><option>A2</option></select>
+          </label>
+          <button class="primary" id="play" type="submit">Play</button>
+        </form>
+      </div>
+    </section>
+    <section class="screen" id="search" aria-labelledby="search-title" hidden>
+      <h1 id="search-title" tabindex="-1">Find Opponent</h1>
+      <div class="search-stage">
+        <div class="stage"><div class="pedestal"></div><img class="portrait" src="assets/Player_Bear/01_bear_normal.gif" alt="Your bear"></div>
+        <div class="versus" aria-hidden="true">VS</div>
+        <div class="stage"><div class="pedestal"></div><img class="portrait" id="search-bear" alt="Robot bear"><span class="badge">AI</span></div>
+      </div>
+      <p class="search-status panel" id="search-status" role="status"></p>
+    </section>
+    <section class="screen" id="match" aria-labelledby="match-title" hidden>
+      <h1 id="match-title" tabindex="-1">Tug of Words</h1>
+      <div class="hud">
+        <div class="pill"><span id="player-name"></span> <span aria-label="correct answers">★ <b id="player-score">0</b></span></div>
+        <div class="pill" id="match-clock" aria-label="Match time">1:30</div>
+        <div class="pill"><span class="badge">AI</span> <span aria-label="correct answers">★ <b id="ai-score">0</b></span></div>
+      </div>
+      <div class="track" id="rope-meter" role="meter" aria-label="Rope position" aria-valuemin="-12" aria-valuemax="12" aria-valuenow="0">
+        <span aria-hidden="true">12</span><span class="track-marker" aria-hidden="true">★</span><span aria-hidden="true">12</span>
+      </div>
+      <div class="arena">
+        <div id="phaser-arena" aria-hidden="true"></div>
+        <img class="fighter" id="player-fighter" alt="" aria-hidden="true">
+        <img class="fighter ai" id="ai-fighter" alt="" aria-hidden="true">
+        <div class="arena-note" id="arena-note" hidden><span></span></div>
+      </div>
+      <div class="question panel">
+        <div class="prompt-art"><span id="question-picture" role="img" hidden></span><button id="listen" type="button" hidden aria-label="Replay listening prompt">🔊 Listen</button></div>
+        <div class="question-body">
+          <h2 id="prompt" aria-live="polite">Get ready!</h2>
+          <div class="answers" id="answers">
+            <button class="answer" type="button" disabled>—</button>
+            <button class="answer" type="button" disabled>—</button>
+            <button class="answer" type="button" disabled>—</button>
+            <button class="answer" type="button" disabled>—</button>
+          </div>
+        </div>
+        <div class="question-clock" id="question-clock" aria-label="Question time">—</div>
+      </div>
+      <p class="match-status" id="match-status" role="status"></p>
+    </section>
+    <section class="screen" id="result" aria-labelledby="result-title" hidden>
+      <h1 id="result-title" tabindex="-1">Match Result</h1>
+      <div class="result-grid">
+        <div class="result-art">
+          <img class="portrait" id="result-player" alt="">
+          <img class="portrait" id="result-ai" alt="AI opponent">
+        </div>
+        <div class="result-card panel">
+          <h2 id="outcome"></h2>
+          <p id="result-score"></p>
+          <p id="result-totals"></p>
+          <table aria-label="Performance by skill">
+            <thead><tr><th scope="col">Skill</th><th scope="col">Accuracy</th><th scope="col">Avg. speed</th></tr></thead>
+            <tbody id="result-skills"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="actions"><button id="home" type="button">Home</button><button class="primary" id="replay" type="button">Play Again</button></div>
+    </section>
+  </main>
+</body>
+</html>
